@@ -64,4 +64,50 @@ Si entramos a la documentacion [http://127.0.0.1:8000/docs](http://127.0.0.1:800
 En el caso de post nos pedira ingresar los datos indicados:
 ![alt text](./img/image5.png)
 
+El siguiente paso será definir un modelo para trabajar con los datos. Para ello, se usa ``pydantic`` (``BaseModel``). ``Pydantic`` es una biblioteca de Python. Podemos buscar en el navegador: ``pydantic fastapi``. Vamos a crear un modelo de usuario
+
+```python
+from fastapi    import FastAPI
+from uvicorn    import run
+
+from pydantic   import BaseModel
+from typing     import Optional
+from datetime   import datetime
+
+class User(BaseModel):
+    id:             int = None
+    nombre:         str
+    apellido:       str
+    direccion:      str
+    telefono:       int
+    creacion_user:  datetime = datetime.now()
+
+    def __str__(self):
+        return "id: {0}, nombre: {1}, apellido: {2}, direccion: {3}, telefono: {4}, creacion_user: {5}".format(
+            self.id,
+            self.nombre,
+            self.apellido,
+            self.direccion,
+            self.telefono,
+            self.creacion_user
+        )
+```
+
+El modelo funcionara como un contenedor de datos, aqui asociamos todos los campos de nuestra entidad bajo el nombre se usuario (``User``)`, esto es un ejemplo, tu puedes hacer un modelo con los datos y nombre que quieras.
+
+En este caso modificamos la ``ruta2`` para aplicar el modelo:
+
+```python
+@app.post("/ruta2")
+def ruta2(user: User):
+    print(user)
+    return {
+        "message": "¡Hola desde la ruta 2 usuario " + user.__str__() + "!"
+    }
+```
+
+Ahora si accedemos a la documentacion, podremos ver que si vamos a nuestro end-point, habra cambiado:
+![alt text](./img/image6.png)
+Ahora podemos meter datos en formato JSON y nos respondera con los mismos.
+
 ----
