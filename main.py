@@ -9,7 +9,7 @@ class User(BaseModel):
     id:             int = None
     nombre:         str
     apellido:       str
-    direccion:      str
+    direccion:      Optional[str] # Parametro opcional
     telefono:       int
     creacion_user:  datetime = datetime.now()
 
@@ -53,6 +53,14 @@ def crear_usuario(user: User):
 @app.get("/user")
 def obtener_usuarios():
     return usuarios
+
+@app.post("/user/{user_id}")
+def obtener_usuario_id(user_id: int):
+    for user in usuarios:
+        # se podria usar user["id"] en lugar de user.id en teoria
+        if user.id == user_id: 
+            return {"user": user}
+    return {"message": "Usuario no encontrado"}
 
 if __name__ == "__main__":
     run("main:app", port=8000, reload=True)

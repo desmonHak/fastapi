@@ -129,6 +129,35 @@ def obtener_usuarios():
     return usuarios
 ```
 
-Ahora nuestro end-point `user` permite crear usuarios si usamos una peticion ``POST`` y permite obtenerlos si usamos una peticion ``GET``
+Ahora nuestro end-point `user` permite crear usuarios si usamos una peticion ``POST`` y permite obtenerlos si usamos una peticion ``GET``.
+
+Ahora mismo todos los campos son obligatorio, pero podemos hacer campos opcionales usando `Optional`:
+
+```python
+class User(BaseModel):
+    id:             int = None
+    nombre:         str
+    apellido:       str
+    direccion:      Optional[str] # Parametro opcional
+    telefono:       int
+    creacion_user:  datetime = datetime.now()
+```
+
+## Como devolver y buscar un usuario de la lista
+
+En el post indicamos el nombre del parametro redibir, y buscamos:
+
+```python
+@app.post("/user/{user_id}")
+def obtener_usuario_id(user_id: int):
+    for user in usuarios:
+        # se podria usar user["id"] en lugar de user.id en teoria
+        if user.id == user_id: 
+            return {"user": user}
+    return {"message": "Usuario no encontrado"}
+
+if __name__ == "__main__":
+    run("main:app", port=8000, reload=True)
+```
 
 ----
