@@ -98,9 +98,11 @@ El modelo funcionara como un contenedor de datos, aqui asociamos todos los campo
 En este caso modificamos la ``ruta2`` para aplicar el modelo:
 
 ```python
+usuarios = []
 @app.post("/ruta2")
 def ruta2(user: User):
-    print(user)
+    print(user.model_dump())
+    usuarios.append(user)
     return {
         "message": "¡Hola desde la ruta 2 usuario " + user.__str__() + "!"
     }
@@ -109,5 +111,24 @@ def ruta2(user: User):
 Ahora si accedemos a la documentacion, podremos ver que si vamos a nuestro end-point, habra cambiado:
 ![alt text](./img/image6.png)
 Ahora podemos meter datos en formato JSON y nos respondera con los mismos.
+
+Ahora, podemos añadir al mismo end-point soporte para distintos tipos de peticiones HTTP, voy a renombrear el end-point `ruta2` a `user` y vamos añadir soporte para que la misma ruta permita crear y obtener usuarios:
+
+```python
+usuarios = []
+@app.post("/user")
+def crear_usuario(user: User):
+    print(user.model_dump())
+    usuarios.append(user)
+    return {
+        "message": "¡Hola desde la ruta 2 usuario " + user.__str__() + "!"
+    }
+    
+@app.get("/user")
+def obtener_usuarios():
+    return usuarios
+```
+
+Ahora nuestro end-point `user` permite crear usuarios si usamos una peticion ``POST`` y permite obtenerlos si usamos una peticion ``GET``
 
 ----

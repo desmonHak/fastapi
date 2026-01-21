@@ -41,12 +41,18 @@ def ruta1():
         "message": "¡Hola desde la ruta 1!"
     }
 
-@app.post("/ruta2")
-def ruta2(user: User):
-    print(user)
+usuarios = []
+@app.post("/user")
+def crear_usuario(user: User):
+    print(user.model_dump())
+    usuarios.append(user)
     return {
         "message": "¡Hola desde la ruta 2 usuario " + user.__str__() + "!"
     }
+    
+@app.get("/user")
+def obtener_usuarios():
+    return usuarios
 
 if __name__ == "__main__":
     run("main:app", port=8000, reload=True)
