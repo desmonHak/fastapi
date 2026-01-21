@@ -12,5 +12,19 @@ Se llama: uvicorn; ejecutar este comando:
 """
 app = FastAPI()
 
+
+@app.get("/ruta1")
+def ruta1():
+    return {
+        "message": "¡Hola desde la ruta 1!"
+    }
+
+@app.post("/ruta2")
+def ruta2(user):
+    print(user)
+    return {
+        "message": "¡Hola desde la ruta 2 usuario " + user + "!"
+    }
+
 if __name__ == "__main__":
     run("main:app", port=8000, reload=True)

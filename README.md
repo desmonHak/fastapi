@@ -9,7 +9,22 @@ La segunda es esta, pero solo funciona si añadimos las siguientes lineas de ini
 ![2](./img/image2.png)
 
 ```python
+from fastapi import FastAPI
 from uvicorn import run
+
+"""
+Para ejecutar FastAPI: FastAPI proporciona un 
+servidor local para probar la API antes de pasar a producción. 
+Se llama: uvicorn; ejecutar este comando: 
+    uvicorn main:app
+- uvicorn es el servidor 
+- main es el nombre del fichero raiz que queremos arrancar
+- :app es la instancia de FastAPI
+"""
+app = FastAPI()
+
+
+
 if __name__ == "__main__":
     run("main:app", port=8000, reload=True)
 ```
@@ -18,5 +33,35 @@ if __name__ == "__main__":
 
 En cualquier caso, una vez ejecutado podemos acceder a la doc de nuestra API, aunque aun no contiene nada:
 ![alt text](image.png)
+
+
+Para añadir rutas (end-points) donde el usuario pueda pedir informacion, debemos usar los decoradores `app.get`, `app.post` y asi consecutivamente se indicara ``app.`` + ***el nombre del tipo de peticion HTTP que aceptara la ruta***:
+
+```python
+@app.get("/ruta1")
+def ruta1():
+    return {
+        "message": "¡Hola desde la ruta 1!"
+    }
+
+@app.post("/ruta2")
+def ruta2(user):
+    print(user)
+    return {
+        "message": "¡Hola desde la ruta 2 usuario " + user + "!"
+    }
+
+if __name__ == "__main__":
+    run("main:app", port=8000, reload=True)
+```
+
+Como se observa en el codigo, en el decorador ponemos el nombre de la ruta que ocupara, y debajo creamos una funcion donde al final, devolver un dato si es una peticion ``GET``, ``POST`` o etc. Tambien podemos solicitar datos para nuestro end-point, como hacemos en ``/ruta2``
+
+Si entramos a la documentacion [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), podremos ver nuestros nuevos end-point y hacer las solicitudes para verificar que funciona:
+
+![alt text](./img/image4.png)
+
+En el caso de post nos pedira ingresar los datos indicados:
+![alt text](./img/image5.png)
 
 ----
