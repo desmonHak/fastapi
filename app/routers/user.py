@@ -1,9 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from typing import List
 
-from app.schemas import User
-
-
-usuarios = []
+from app.schemas import *
+from ..services.db import *
+from ..repository.models import *
 
 
 """
@@ -28,11 +29,14 @@ router = APIRouter(
     tags=["Users"]
 )
 
+
+"""
 @router.get("/ruta1")
 def ruta1():
     return {
         "message": "¡Hola desde la ruta 1!"
     }
+    
 
 @router.post("/user")
 def crear_usuario(user: User):
@@ -41,15 +45,70 @@ def crear_usuario(user: User):
     return {
         "message": "¡Hola desde la ruta 2 usuario " + user.__str__() + "!"
     }
+"""
     
-@router.get("/user")
-def obtener_usuarios():
-    return usuarios
+@router.get("/", response_model=List[UserResponse])
+def obtener_usuarios(db: Session = Depends(get_db)):
+    data = db.query(User).all()
+    print(data)
+    return data
 
-@router.post("/user/{user_id}")
-def obtener_usuario_id(user_id: int):
+@router.get("/{user_id}", response_model=UserResponse)
+def obtener_usuario_id(user_id: int, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    return user
+
+"""
+@router.post("/userjson")
+def obtener_usuario_id(user_id: UserId):
     for user in usuarios:
-        # se podria usar user["id"] en lugar de user.id en teoria
-        if user.id == user_id: 
+        if user.id == user_id._id: 
             return {"user": user}
     return {"message": "Usuario no encontrado"}
+"""
+
+@router.delete("/{user_id}")
+def eliminar_usuario_id(user_id: int, db: Session = Depends(get_db)):
+    # Busca el usuario en la base de datos
+    user = db.query(User).filter(User.id == user_id).first()
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    # Elimina el usuario (incluye ventas por CASCADE)
+    db.delete(user)
+    db.commit()
+    
+    return {"message": "Usuario eliminado correctamente"}
+
+
+@router.post("/", response_model=UserResponse)
+def crear_usuario(user: UserCreate, db: Session = Depends(get_db)):
+    db_user = User(**user.model_dump())
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+@router.get("/")
+def obtener_usuarios(db: Session = Depends(get_db)):
+    return db.query(User).all()
+
+
+@router.patch("/{user_id}", response_model=UserResponse)
+def actualizar_usuario_parcial(user_id: int, user_update: UserUpdate, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    # Actualiza SOLO campos proporcionados
+    update_data = user_update.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(user, field, value)
+    
+    db.commit()
+    db.refresh(user)
+    return user

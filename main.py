@@ -2,6 +2,7 @@ from fastapi    import FastAPI
 from uvicorn    import run
 from fastapi    import FastAPI
 
+from app.services.db import *
 from app.routers import user
 
 """
@@ -14,7 +15,12 @@ Se llama: uvicorn; ejecutar este comando:
 - :app es la instancia de FastAPI
 """
 app = FastAPI()
+
+# Crea las tablas automáticamente
+Base.metadata.create_all(bind=engine)
+
 app.include_router(user.router)
+
 
 if __name__ == "__main__":
     run("main:app", port=8000, reload=True)
